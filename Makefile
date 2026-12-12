@@ -16,7 +16,7 @@ EVALS_RUNNER := run_evals.py
 EVALS_ITERATION ?= iteration-1
 
 .PHONY: help evals evals-smart-money evals-daily evals-thematic evals-sg-fa \
-        evals-news-rss smoke-smart-money test-news-rss clean verify lint
+        evals-news-rss smoke-smart-money test-news-rss test-offline clean verify lint
 
 help:
 	@echo "Targets:"
@@ -29,6 +29,7 @@ help:
 	@echo "  make evals-news-rss       - run only the news-rss-watch evals (3 prompts)"
 	@echo "  --- Housekeeping ---"
 	@echo "  make test-news-rss      - run the 27 offline news-rss-watch unit tests"
+	@echo "  make test-offline       - run offline news-rss and smart-money tests"
 	@echo "  make smoke-smart-money    - smoke-test the scripts/ wrappers (--help)"
 	@echo "  make verify               - smoke-smart-money + evals (full pre-PR gate)"
 	@echo "  make clean                - remove __pycache__/, .pytest_cache/, *.pyc"
@@ -47,6 +48,11 @@ evals-daily:
 
 evals-thematic:
 	cd $(EVALS_DIR) && $(PYTHON) $(EVALS_RUNNER) --iteration $(EVALS_ITERATION) --eval-set eval-2-thematic
+
+# --- offline tests (install SMT dependencies with uv sync first) ---
+
+test-offline: test-news-rss
+	cd skills/smart-money-tracker && UV_OFFLINE=1 uv run --no-sync pytest tests/ --ignore=tests/skills/e2e -q
 
 # --- news-rss-watch unit tests (offline, stdlib unittest) ---
 

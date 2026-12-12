@@ -134,17 +134,14 @@ def _make_congress_data(by_ticker=None, trades=None):
 
 class TestCommandWorkingDirContract:
     """
-    SKILL.md requires:
-    - command is a filename-only string (no path separators)
-    - working_dir is <skill_dir>/scripts
-    - The four entrypoint scripts exist there
+    SKILL.md prefers scripts/ wrappers and retains package entrypoints.
     """
 
     @pytest.mark.parametrize(
         "script", ["main.py", "congress.py", "sec13f.py", "house_reps.py"]
     )
     def test_entrypoint_scripts_exist(self, script):
-        """Each documented entrypoint script exists in <skill_dir>/scripts."""
+        """Each advanced package entrypoint exists."""
         assert (
             SRC_DIR / script
         ).is_file(), f"Entrypoint '{script}' missing from {SRC_DIR}"
@@ -184,32 +181,20 @@ class TestCommandWorkingDirContract:
         except SystemExit as exc:
             pytest.fail(f"Flags {flags!r} triggered argparse error: {exc}")
 
-    def test_no_relative_path_in_skill_md(self):
-        """
-        SKILL.md guardrail: command must never contain a path separator.
-        Scan all fenced-code command lines in SKILL.md.
-        """
-        skill_md = (SKILL_DIR / "SKILL.md").read_text()
-        # Extract lines that look like 'python3 some/path.py'
-        bad_commands = re.findall(r"python3\s+\S+/\S+\.py", skill_md)
-        assert not bad_commands, (
-            f"SKILL.md contains path-separated commands (violates guardrail): "
-            f"{bad_commands}"
+    @pytest.mark.parametrize("script", ["smart_money.py", "congress.py", "house_reps.py"])
+    def test_wrapper_help_from_another_directory(self, script, tmp_path):
+        result = subprocess.run(
+            [sys.executable, str(SKILL_DIR / "scripts" / script), "--help"],
+            cwd=tmp_path, capture_output=True, text=True, timeout=10,
         )
+        assert result.returncode == 0, result.stderr
+        assert "usage:" in result.stdout.lower()
 
-    def test_working_dir_in_skill_md_always_points_to_src(self):
-        """Every working_dir in SKILL.md must point to src/smart_money_tracker."""
+    def test_entrypoint_contract_documented(self):
         skill_md = (SKILL_DIR / "SKILL.md").read_text()
-
-        # Check that all working_dir references point to <skill_dir>/src/smart_money_tracker
-        assert (
-            "<skill_dir>/src/smart_money_tracker" in skill_md
-        ), "Missing '<skill_dir>/src/smart_money_tracker' reference in SKILL.md"
-
-        # Check the command reference section
-        assert (
-            "All commands use `working_dir: <skill_dir>/src/smart_money_tracker`." in skill_md
-        ), "Missing explicit working_dir reference in command reference"
+        assert "Prefer the `scripts/` wrappers" in skill_md
+        assert "<skill_dir>/src/smart_money_tracker" in skill_md
+        assert (SKILL_DIR / "scripts" / "source_audit.py").is_file()
 
     def test_verification_mode_documented_in_skill_md(self):
         skill_md = (SKILL_DIR / "SKILL.md").read_text()

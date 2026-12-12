@@ -26,7 +26,7 @@ description: >-
 - Execute from shell tool supporting working directory.
 - **Agentic systems:** Use `python3 -m pip install "requests>=2.28.0"` (pip comes pre-installed).
 - **Local/dev:** `uv run ...` also works after fixing `pyproject.toml` dependency-groups.
-- For strict command guards, prefer `working_dir` + filename-only commands.
+- Run wrapper commands from `<skill_dir>`, or use their absolute paths from another working directory.
 
 ## Setup (One-Time)
 
@@ -112,7 +112,7 @@ python3 house_reps.py --member "Nancy Pelosi" --days 90
 
 1. **Congress API returns 404**: Script auto-resolves correct Next.js build-id. If fails, uses cached `data/congress/congress-trades.json`.
 2. **Agent runtime timeout**: Use `--fast-13f` flag for 13F-only or all-trackers mode.
-3. **"No such file or directory"**: Ensure `working_dir` is `<skill_dir>/src/smart_money_tracker`, not root.
+3. **"No such file or directory"**: For wrapper commands, set `working_dir` to `<skill_dir>`; for advanced package commands, use `<skill_dir>/src/smart_money_tracker`.
 4. **LLM generates wrong tool calls**: Ignore any `--type`, `--date_range` args — they don't exist.
 
 **Congress API fallback:** Static URL `https://www.insiderfinance.io/_next/data/congress-trades.json` requires `x-nextjs-data: 1` header + Next.js build-id. If 404, script resolves build-id from page HTML (3 patterns: `/data/`, `/static/`, `__NEXT_DATA__`). If all fail, falls back to cached `data/congress/congress-trades.json`.
@@ -159,8 +159,7 @@ If user asks "top 5 increased/decreased", compute from generated report data + r
 
 ## Guardrails
 
-- `command` must not contain path separators for script execution (use `main.py`, not `src/smart_money_tracker/main.py`).
-- Always set `working_dir` to `<skill_dir>/src/smart_money_tracker` for script execution.
+- Prefer `scripts/` wrappers from `<skill_dir>`. Advanced filename-only package commands use `<skill_dir>/src/smart_money_tracker`.
 - For this skill, do not call `web_search` as primary data path; use local tracker scripts + generated reports.
 - `exec` tool arguments must be valid JSON with only `command` and `working_dir` (do not include malformed nested JSON strings).
 - Do not append unsupported flags (e.g., `--timeout`) to tracker commands.
@@ -201,3 +200,7 @@ If user asks "top 5 increased/decreased", compute from generated report data + r
 ## Examples
 
 A canonical output structure lives at `examples/sample-report.md`, with a guide to the real-data output format at `examples/README.md`. When this skill is the only one the user needs, the report's **Convergence Signals** section is the value-add — that's where whale + congressman overlap gets flagged.
+
+## License
+
+This skill is licensed under AGPL-3.0; see [LICENSE](LICENSE).
