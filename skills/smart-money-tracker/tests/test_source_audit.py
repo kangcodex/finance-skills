@@ -38,6 +38,20 @@ class TestSourceInventory:
 
 
 class TestDocAnnotations:
+    @pytest.fixture(autouse=True)
+    def synthetic_documents(self, tmp_path, monkeypatch):
+        import smart_money_tracker.source_audit as audit
+
+        for name, content in {
+            "CONGRESS_DOC_PATH": ("congress-trades.json", "{}"),
+            "LOBBYING_DOC_PATH": ("lobbyingdisclosure.json", "classification: reference-only\n"),
+            "EDGAR_DOC_PATH": ("edgarSEC.md", "Synthetic SEC reference\n"),
+        }.items():
+            filename, text = content
+            path = tmp_path / filename
+            path.write_text(text)
+            monkeypatch.setattr(audit, name, path)
+
     def test_doc_annotations_cover_all_local_docs(self):
         annotations = load_doc_annotations()
         paths = {Path(item["path"]).name for item in annotations}

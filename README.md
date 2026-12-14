@@ -117,6 +117,8 @@ Run the grader with `make evals`. See [`evals/`](evals/) and `evals/iterations/i
 
 ```bash
 make help              # list all targets
+uv sync --project skills/smart-money-tracker  # install test dependencies
+make test-offline      # news-rss and smart-money tests; no credentials or model calls
 make evals             # run all 15 research evals
 make verify            # smoke-smart-money + evals (full pre-PR gate)
 make clean             # remove __pycache__/, .pytest_cache/, *.pyc
@@ -155,4 +157,6 @@ This software is for informational and educational purposes only. It does not co
 
 ## License
 
-MIT — see [`LICENSE`](LICENSE).
+The repository is MIT licensed; see [`LICENSE`](LICENSE). The `skills/smart-money-tracker/` subtree is AGPL-3.0 licensed; see its [`LICENSE`](skills/smart-money-tracker/LICENSE).
+
+Operational reset remains operator-only; do not automate or perform it as part of these checks.
